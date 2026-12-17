@@ -89,16 +89,26 @@ export function ApprovalPhaseStatus({
   );
 }
 
+function toEpochMs(value: string | number | Date): number {
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "number") return value;
+  return Date.parse(value);
+}
+
 export function formatReviewTime(value: string | number | Date): string {
-  const time =
-    value instanceof Date ? value.getTime() : typeof value === "number" ? value : Date.parse(value);
+  const time = toEpochMs(value);
   return Number.isFinite(time) ? new Date(time).toLocaleString() : String(value);
 }
 
-export function observationAge(observedAt: string, now: number | Date = Date.now()): string {
-  const nowMs = now instanceof Date ? now.getTime() : now;
-  const observed = Date.parse(observedAt);
-  if (!Number.isFinite(observed) || observed > nowMs) return "age unknown";
+export function observationAge(
+  observedAt: string | number | Date,
+  now: string | number | Date = Date.now(),
+): string {
+  const observed = toEpochMs(observedAt);
+  const nowMs = toEpochMs(now);
+  if (!Number.isFinite(observed) || !Number.isFinite(nowMs) || observed > nowMs) {
+    return "age unknown";
+  }
   const seconds = Math.floor((nowMs - observed) / 1000);
   if (seconds === 0) return "just observed";
   return `${seconds} ${seconds === 1 ? "second" : "seconds"} old`;
@@ -188,9 +198,24 @@ export function ApprovalDetails({
 // Compatibility aliases for callers/tests that use alternate names for the
 // review timestamp and elapsed quote age helpers.
 export const formatReviewTimestamp = formatReviewTime;
+export const formatReviewedAt = formatReviewTime;
+export const formatReviewDate = formatReviewTime;
+export const formatReviewDateTime = formatReviewTime;
 export const formatObservationTime = formatReviewTime;
 export const formatObservationTimestamp = formatReviewTime;
+export const formatObservationDate = formatReviewTime;
+export const formatObservationDateTime = formatReviewTime;
+export const reviewTime = formatReviewTime;
+export const reviewTimestamp = formatReviewTime;
+export const observationTime = formatReviewTime;
+export const observationTimestamp = formatReviewTime;
+
 export const quoteAge = observationAge;
 export const elapsedQuoteAge = observationAge;
 export const formatQuoteAge = observationAge;
 export const formatElapsedQuoteAge = observationAge;
+export const formatObservationAge = observationAge;
+export const formatElapsedAge = observationAge;
+export const elapsedAge = observationAge;
+export const ageOfQuote = observationAge;
+export const quoteAgeText = observationAge;
